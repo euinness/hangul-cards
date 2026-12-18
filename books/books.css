@@ -7,7 +7,8 @@
   --chupi-soft: #FFF0D1;
   --peppa: #EF4F6B;       /* 페파피그: 빨강 */
   --peppa-soft: #FFE1E6;
-  --font: "Jua", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  /* 영문·숫자는 DM Sans, 한글은 고운바탕 (DM Sans에는 한글이 없어서 한글만 고운바탕으로 나와요) */
+  --font: "DM Sans", "Gowun Batang", "AppleMyungjo", serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,7 +60,7 @@ button {
 .tab {
   flex: 1;
   min-height: 60px;
-  font-size: 24px;
+  font-size: 20px;
   border-radius: 16px;
   transition: background 0.2s, color 0.2s;
 }
@@ -76,7 +77,7 @@ button {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 긴 제목이 칸을 넓히지 않게 */
   gap: 12px;
   align-content: start;
   padding-bottom: 6px;
@@ -94,8 +95,8 @@ button {
   color: inherit;
   text-decoration: none;
   text-align: left;
-  font-size: 17px;
-  line-height: 1.25;
+  font-size: 14px;
+  line-height: 22px; /* 번호 동그라미 높이와 같게 → 번호와 제목 줄이 맞아요 */
   transition: transform 0.1s;
 }
 
@@ -113,6 +114,7 @@ button {
 .cover.broken { visibility: hidden; }
 
 .book-label {
+  min-width: 0;
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -120,13 +122,14 @@ button {
 
 .book-num {
   flex: none;
-  min-width: 28px;
-  height: 28px;
+  min-width: 22px;
+  height: 22px;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--soft);
   color: var(--main);
-  font-size: 14px;
+  font-size: 12px;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,7 +143,7 @@ button {
 
 .book.now .book-num { background: var(--main); color: var(--white); }
 .book-list.is-playing .book.now .book-num { font-size: 0; }
-.book-list.is-playing .book.now .book-num::after { content: "♪"; font-size: 16px; }
+.book-list.is-playing .book.now .book-num::after { content: "♪"; font-size: 13px; }
 
 /* ===== 아래쪽 플레이어 (페파피그) ===== */
 .player {
@@ -170,8 +173,8 @@ button {
 .player-title {
   flex: 1;
   min-width: 0;
-  font-size: 20px;
-  line-height: 1.2;
+  font-size: 17px;
+  line-height: 1.3;
 }
 
 .player-btn {
@@ -183,4 +186,39 @@ button {
   color: var(--white);
   font-size: 28px;
   box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+
+/* 고운바탕은 가는 글꼴이라 탭과 제목은 조금 굵게 */
+.tab, .player-title, .book-num { font-weight: 700; }
+.book-title { font-weight: 600; }
+
+/* 제목은 번호와 같은 줄 높이로 */
+.book-title { min-width: 0; line-height: 22px; }
+
+/* 추피 제목: 한 줄로 (넘치면 books.js가 글자를 조금 더 줄여요) */
+.app[data-tab="chupi"] .book-title { white-space: nowrap; }
+
+/* 추피: 제목이 한 줄에 다 보이도록 한 줄 목록 (왼쪽 작은 표지 + 오른쪽 제목) */
+.app[data-tab="chupi"] .book-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.app[data-tab="chupi"] .book {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 16px;
+}
+
+.app[data-tab="chupi"] .cover {
+  flex: none;
+  width: 64px;
+  border-radius: 10px;
+}
+
+.app[data-tab="chupi"] .book-label {
+  flex: 1;
+  align-items: center;
 }

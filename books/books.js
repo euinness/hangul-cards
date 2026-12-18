@@ -195,8 +195,28 @@ function render() {
   });
 
   markNow(nowKey);
+  fitTitles();
   player.hidden = !(currentTab === "peppa" && nowKey && nowKey.startsWith("peppa"));
 }
+
+// 추피 제목을 한 줄에 맞추기: 넘치면 글자를 조금씩 줄여요 (너무 작아지면 두 줄로)
+const TITLE_MIN = 11; // 이보다 작게는 줄이지 않아요
+function fitTitles() {
+  if (currentTab !== "chupi") return;
+  bookList.querySelectorAll(".book-title").forEach((title) => {
+    title.style.fontSize = "";
+    title.style.whiteSpace = "";
+    let size = parseFloat(getComputedStyle(title).fontSize);
+    while (title.scrollWidth > title.clientWidth && size > TITLE_MIN) {
+      size -= 0.5;
+      title.style.fontSize = size + "px";
+    }
+    if (title.scrollWidth > title.clientWidth) title.style.whiteSpace = "normal";
+  });
+}
+// 글꼴을 다 받은 뒤, 화면 크기가 바뀔 때 다시 맞추기
+document.fonts.ready.then(fitTitles);
+window.addEventListener("resize", fitTitles);
 
 // 지금 듣는 책 표시하기
 function markNow(key) {
