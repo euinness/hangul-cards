@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>책 듣기</title>
+  <!-- 아이폰·아이패드 홈 화면에 추가하면 앱처럼 열리게 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="책 듣기">
+  <meta name="theme-color" content="#FFF8E7">
+  <link rel="apple-touch-icon" href="../icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="books.css">
+</head>
+<body>
+  <div class="app" data-tab="chupi">
+
+    <!-- 위쪽: 탭 2개 -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="chupi">추피</button>
+      <button class="tab" data-tab="peppa">페파피그</button>
+    </nav>
+
+    <!-- 책 목록: 표지나 제목을 누르면 읽어주는 소리가 나와요 -->
+    <section id="bookList" class="book-list"></section>
+
+    <!-- 아래쪽: 지금 듣고 있는 페파피그 책 -->
+    <div id="player" class="player" hidden>
+      <!-- 페파피그: 작은 유튜브 플레이어 -->
+      <div class="yt-box"><div id="ytPlayer"></div></div>
+      <p id="playerTitle" class="player-title"></p>
+      <button id="playBtn" class="player-btn" aria-label="멈춤 / 다시 듣기">⏸</button>
+    </div>
+
+  </div>
+
+  <script src="books.js"></script>
+</body>
+</html>

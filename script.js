@@ -66,28 +66,6 @@ const builtinFamily = [
   { word: "수영장",     emoji: "🏊" },
 ];
 
-// [책] 탭: 페파피그 컬렉션 (빨강) 50권 — 제목을 누르면 BabychoTV 책 읽기 영상의 소리가 나와요
-// 뒤의 글자는 유튜브 영상 번호예요 (QR 코드 주소에서 가져왔어요)
-const books = [
-  ["Granny's Perfume", "UsNzSdsf7cQ"], ["Paper Plane", "ohruslSyO_s"], ["Christmas", "rnAsh-0mWYA"],
-  ["Mummy Birthday", "uw1lGXliQYQ"], ["Pancakes", "Q6dd3EyuJsM"], ["Work and Play", "Dn6mDoJSrHg"],
-  ["The Rainy Day", "wLJdSj7U7pY"], ["Granny Chickens", "uFumQ7fTy4E"], ["School Play", "37brU_Ry-yc"],
-  ["Captain Dog", "n_JHSNdY2sw"], ["Hide and Seek", "fRhX7MhLDNg"], ["Muddy Car", "GSUaAJ4d_9E"],
-  ["The Traffic Jam", "yXsO04168uQ"], ["Daddy Birthday", "cA1MrDGoxw8"], ["The Storm", "HQOQAcHkWiU"],
-  ["Bedtime Story", "bYLhuNM_nmE"], ["Grandpa Play", "ga7BI1xpKWk"], ["Daddy's Glasses", "QZKvCz8K7YA"],
-  ["Dens", "e1WO60yYBtg"], ["School Camp", "3e_7mZcyGC4"], ["Mr. Scarecrow", "QtGkFe6Wp_A"],
-  ["Dressing Up", "mqxNuaK2uZE"], ["Fruit Day", "PFuKpiI3xLY"], ["Kangaroo Kylie", "nYKe1i49_K0"],
-  ["Fish Friends", "t0S8KAg9UuI"], ["Gardening", "V-4J_0vpszM"], ["Flying Vet", "3iSOEXNp6Lk"],
-  ["George Hiccups", "TT0o8peYZeo"], ["Daddy Exercises", "q0jYUxwUPSk"], ["The Castle", "l-kx1kNzg-0"],
-  ["Cuckoo Clock", "gu6PYRquPfw"], ["Champion Daddy", "t740kcPckfg"], ["The Little Boat", "k97pbInKt-o"],
-  ["The Picnic", "ckfy0BYB8lU"], ["Captain Daddy", "JjhpTtKMW0I"], ["The Boat Pond", "GCpxM1sn69k"],
-  ["Mr. Bull China Shop", "vxorKTDfAQs"], ["Very Hot Day", "0JCWdWCgIcc"], ["Richard Rabbit", "GMtiPpzlPkU"],
-  ["The Best Pet", "7_GGQoBA7JA"], ["Grandad Garage", "BybRP6WQsgA"], ["Peppa's Beach", "7OHjX-h0qEY"],
-  ["Surprises", "JEzeMV5w6Bk"], ["Flying a Kite", "5L7bAvXLd3w"], ["The Spider's Web", "JhXfg4-_nXE"],
-  ["Not Very Well", "JKH7OF8Meq4"], ["Put up a Picture", "3NJhFT_hlQo"], ["Tidying Up", "EfUeH3ZHiBE"],
-  ["Mr. Fox's Van", "UmXNRjdG-eY"], ["Theatre Trip", "FwJ6l5a2Cfs"],
-].map(([title, video]) => ({ title, video }));
-
 // 이 기기에 저장되는 것: 낱말별 사진, 직접 추가한 낱말, 지운 기본 카드
 let familyData = { photos: {}, custom: [], hidden: [] };
 
@@ -189,18 +167,6 @@ function resetWithoutAnimation(card, className) {
 // 5. 지금 카드를 화면에 그리기
 // =============================================
 function render() {
-  // [책] 탭은 카드 대신 책 목록을 보여줘요
-  if (currentTab === "books") {
-    app.dataset.tab = currentTab;
-    tabButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === currentTab));
-    settingsBtn.hidden = true;
-    clearTyping();
-    typeInput.blur();
-    showBooks();
-    return;
-  }
-  hideBooks();
-
   const deck = getDeck(currentTab);
   if (currentIndex >= deck.length) currentIndex = 0;
   const item = deck[currentIndex];
@@ -282,7 +248,6 @@ mergeCard.addEventListener("click", () => {
 
 // 이전 / 다음 (끝에서 넘기면 처음으로 돌아가요)
 function move(step) {
-  if (currentTab === "books") return;
   const length = getDeck(currentTab).length;
   if (length === 0) return;
   currentIndex = (currentIndex + step + length) % length;
@@ -296,7 +261,6 @@ document.getElementById("nextBtn").addEventListener("click", () => move(1));
 document.addEventListener("keydown", (event) => {
   if (!settings.hidden) return; // 설정 화면에서 글자를 칠 때는 무시
   if (event.target === typeInput) return; // 따라 쓰기 칸에 글자를 칠 때도 무시
-  if (currentTab === "books") return; // [책] 탭에서는 카드 넘기기 없음
   if (event.key === "ArrowLeft") move(-1);
   if (event.key === "ArrowRight") move(1);
   if (event.key === " ") {
@@ -607,97 +571,6 @@ addForm.addEventListener("submit", async (event) => {
   await saveFamily();
   renderSettings();
 });
-
-// =============================================
-// 9. [책] 탭: 제목을 누르면 소리만 듣기 (화면 아래 작은 유튜브 플레이어)
-// =============================================
-const bookList    = document.getElementById("bookList");
-const player      = document.getElementById("player");
-const playerTitle = document.getElementById("playerTitle");
-const playBtn     = document.getElementById("playBtn");
-
-let yt = null;          // 유튜브 플레이어
-let ytReady = false;
-let waitingVideo = null; // 플레이어가 준비되기 전에 누른 책
-let nowBook = null;      // 지금 듣는 책
-
-// 유튜브 플레이어 불러오기 (처음 [책] 탭을 열 때 한 번만)
-function loadYouTube() {
-  if (yt || window.YT) return;
-  window.onYouTubeIframeAPIReady = () => {
-    yt = new YT.Player("ytPlayer", {
-      width: 128,
-      height: 72,
-      playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1 },
-      events: {
-        onReady: () => {
-          ytReady = true;
-          if (waitingVideo) yt.loadVideoById(waitingVideo);
-          waitingVideo = null;
-        },
-        onStateChange: (event) => {
-          const playing = event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.BUFFERING;
-          playBtn.textContent = playing ? "⏸" : "▶";
-          bookList.classList.toggle("is-playing", playing);
-        },
-      },
-    });
-  };
-  const tag = document.createElement("script");
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.append(tag);
-}
-
-function drawBookList() {
-  if (bookList.childElementCount) return;
-  books.forEach((book, i) => {
-    const btn = document.createElement("button");
-    btn.className = "book";
-    btn.dataset.video = book.video;
-    btn.innerHTML = `<span class="book-num"></span><span class="book-title"></span>`;
-    btn.querySelector(".book-num").textContent = i + 1;
-    btn.querySelector(".book-title").textContent = book.title;
-    btn.addEventListener("click", () => playBook(book));
-    bookList.append(btn);
-  });
-}
-
-function playBook(book) {
-  if (!navigator.onLine) {
-    alert("인터넷이 연결되어 있어야 들을 수 있어요.");
-    return;
-  }
-  window.speechSynthesis?.cancel(); // 따라 쓰기 목소리가 겹치지 않게
-  nowBook = book;
-  playerTitle.textContent = book.title;
-  player.hidden = false;
-  playBtn.textContent = "⏸";
-  bookList.querySelectorAll(".book").forEach((b) => b.classList.toggle("now", b.dataset.video === book.video));
-  if (ytReady) yt.loadVideoById(book.video);
-  else waitingVideo = book.video;
-}
-
-playBtn.addEventListener("click", () => {
-  if (!ytReady || !nowBook) return;
-  const state = yt.getPlayerState();
-  if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) yt.pauseVideo();
-  else if (state === YT.PlayerState.ENDED) { yt.seekTo(0); yt.playVideo(); } // 끝까지 들었으면 처음부터 다시
-  else yt.playVideo();
-});
-
-function showBooks() {
-  drawBookList();
-  loadYouTube();
-  bookList.hidden = false;
-  player.hidden = !nowBook;
-}
-
-// 다른 탭으로 가면 소리 멈추기
-function hideBooks() {
-  bookList.hidden = true;
-  player.hidden = true;
-  if (ytReady && nowBook) yt.pauseVideo();
-}
 
 // 처음 화면 그리기 → 저장된 가족 카드 불러오기
 render();
