@@ -587,3 +587,114 @@ input {
   transform: translateY(4px);
   box-shadow: 0 2px 0 rgba(0,0,0,0.15);
 }
+
+/* ===== [책] 탭: 책 목록 + 아래쪽 플레이어 ===== */
+:root { --books: #23A86B; --books-soft: #DAF4E6; }
+.app[data-tab="books"] { --main: var(--books); --soft: var(--books-soft); }
+
+/* [책] 탭에서는 카드·따라 쓰기·번호·이전/다음을 숨겨요 */
+.app[data-tab="books"] .stage,
+.app[data-tab="books"] .type-row,
+.app[data-tab="books"] .counter-row,
+.app[data-tab="books"] .nav-buttons { display: none; }
+
+.tab { font-size: 20px; } /* 탭이 5개라 글자를 조금 작게 */
+
+.book-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-content: start;
+  padding-bottom: 6px;
+}
+
+.book-list[hidden] { display: none; }
+
+.book {
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--white);
+  border: 3px solid var(--soft);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: 19px;
+  line-height: 1.2;
+  transition: transform 0.1s;
+}
+
+.book:active { transform: translateY(3px); }
+
+.book-num {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--main);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 지금 듣는 책 */
+.book.now {
+  border-color: var(--main);
+  background: var(--soft);
+}
+
+.book.now .book-num { background: var(--main); color: var(--white); }
+.book-list.is-playing .book.now .book-num::after { content: "♪"; }
+.book-list.is-playing .book.now .book-num { font-size: 0; }
+.book-list.is-playing .book.now .book-num::after { font-size: 17px; }
+
+/* 아래쪽 플레이어 */
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--white);
+  border: 3px solid var(--main);
+  border-radius: 22px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+}
+
+.player[hidden] { display: none; }
+
+.yt-box {
+  flex: none;
+  width: 128px;
+  height: 72px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.yt-box iframe { display: block; }
+
+.player-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.player-btn {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--main);
+  color: var(--white);
+  font-size: 28px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
